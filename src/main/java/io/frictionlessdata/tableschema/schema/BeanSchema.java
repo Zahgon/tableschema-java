@@ -16,14 +16,12 @@ import io.frictionlessdata.tableschema.util.ReflectionUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.geotools.geometry.Position2D;
 import org.locationtech.jts.geom.Coordinate;
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-
 import static io.frictionlessdata.tableschema.util.ReflectionUtil.getBeanDescription;
 
 /**
@@ -40,55 +38,46 @@ public class BeanSchema extends Schema {
     @JsonIgnore
     private CsvSchema csvSchema;
 
-    private BeanSchema (Class<?> beanClass) {
+    private BeanSchema(Class<?> beanClass) {
         _infer(beanClass);
     }
 
     public static BeanSchema infer(Class<?> beanClass) {
-        return new BeanSchema(beanClass);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     @Override
     public String[] getHeaders() {
-        List<String> retVal = new ArrayList<>();
-        Iterator<CsvSchema.Column> iterator = csvSchema.iterator();
-        iterator.forEachRemaining((c) -> {
-            retVal.add(c.getName());
-        });
-        return retVal.toArray(new String[]{});
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Field<?> getField(String name) {
-        return fieldMap.get(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public CsvSchema getCsvSchema() {
-        return csvSchema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<String, AnnotatedField> getAnnotatedFieldMap() {
-        return annotatedFieldMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public AnnotatedField getAnnotatedField(String name) {
-        return annotatedFieldMap.get(name);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void setAnnotatedFieldMap(Map<String, AnnotatedField> fieldMap) {
-        this.annotatedFieldMap = fieldMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void _infer(Class<?> beanClass) {
         strictValidation = true;
         fields = new ArrayList<>();
         CsvMapper mapper = new CsvMapper();
-        mapper.setVisibility(mapper.getSerializationConfig()
-                .getDefaultVisibilityChecker()
-                .withFieldVisibility(JsonAutoDetect.Visibility.ANY));
+        mapper.setVisibility(mapper.getSerializationConfig().getDefaultVisibilityChecker().withFieldVisibility(JsonAutoDetect.Visibility.ANY));
         CsvSchema csvSchema = mapper.typedSchemaFor(beanClass);
         Iterator<CsvSchema.Column> iterator = csvSchema.iterator();
         Map<String, String> fieldNames = ReflectionUtil.getFieldNameMapping(beanClass);
@@ -108,57 +97,53 @@ public class BeanSchema extends Schema {
             } catch (NoSuchFieldException ex) {
                 continue;
             }
-            switch (type) {
+            switch(type) {
                 case ARRAY:
                     field = new ArrayField(name);
                     break;
-                case STRING: {
-                    field = new StringField(name);
-                    if (declaredClass.equals(byte[].class)) {
-                        field.setFormat("binary");
+                case STRING:
+                    {
+                        field = new StringField(name);
+                        if (declaredClass.equals(byte[].class)) {
+                            field.setFormat("binary");
+                        }
                     }
-                }
-                break;
+                    break;
                 case BOOLEAN:
                     field = new BooleanField(name);
                     break;
-                case NUMBER: {
-                    field = generateNumberField(declaredClass, name);
-                }
-                break;
-                case NUMBER_OR_STRING: {
-                    field = generateNumberField(declaredClass, name);
-                    if (null == field) {
-                        if (declaredClass.equals(Year.class))
-                            field = new YearField(name);
-                        else if (declaredClass.equals(YearMonth.class))
-                            field = new YearmonthField(name);
-                        else if (declaredClass.equals(LocalDate.class))
-                            field = new DateField(name);
-                        else if ((declaredClass.equals(ZonedDateTime.class))
-                                || (declaredClass.equals(LocalDateTime.class))
-                                || (declaredClass.equals(OffsetDateTime.class))
-                                || (declaredClass.equals(Calendar.class))
-                                || (declaredClass.equals(Date.class)))
-                            field = new DatetimeField(name);
-                        else if ((declaredClass.equals(Duration.class))
-                                || (declaredClass.equals(Period.class)))
-                            field = new DurationField(name);
-                        else if ((declaredClass.equals(LocalTime.class))
-                                || (declaredClass.equals(OffsetTime.class)))
-                            field = new TimeField(name);
-                        else if ((declaredClass.equals(Coordinate.class))
-                                || (declaredClass.equals(Position2D.class)))
-                            field = new GeopointField(name);
-                        else if (declaredClass.equals(JsonNode.class))
-                            field = new ObjectField(name);
-                        else if (declaredClass.equals(Map.class))
-                            field = new ObjectField(name);
-                        else if (declaredClass.equals(UUID.class))
-                            field = new StringField(name);
+                case NUMBER:
+                    {
+                        field = generateNumberField(declaredClass, name);
                     }
-                }
-                break;
+                    break;
+                case NUMBER_OR_STRING:
+                    {
+                        field = generateNumberField(declaredClass, name);
+                        if (null == field) {
+                            if (declaredClass.equals(Year.class))
+                                field = new YearField(name);
+                            else if (declaredClass.equals(YearMonth.class))
+                                field = new YearmonthField(name);
+                            else if (declaredClass.equals(LocalDate.class))
+                                field = new DateField(name);
+                            else if ((declaredClass.equals(ZonedDateTime.class)) || (declaredClass.equals(LocalDateTime.class)) || (declaredClass.equals(OffsetDateTime.class)) || (declaredClass.equals(Calendar.class)) || (declaredClass.equals(Date.class)))
+                                field = new DatetimeField(name);
+                            else if ((declaredClass.equals(Duration.class)) || (declaredClass.equals(Period.class)))
+                                field = new DurationField(name);
+                            else if ((declaredClass.equals(LocalTime.class)) || (declaredClass.equals(OffsetTime.class)))
+                                field = new TimeField(name);
+                            else if ((declaredClass.equals(Coordinate.class)) || (declaredClass.equals(Position2D.class)))
+                                field = new GeopointField(name);
+                            else if (declaredClass.equals(JsonNode.class))
+                                field = new ObjectField(name);
+                            else if (declaredClass.equals(Map.class))
+                                field = new ObjectField(name);
+                            else if (declaredClass.equals(UUID.class))
+                                field = new StringField(name);
+                        }
+                    }
+                    break;
                 default:
                     field = new AnyField(name);
             }
@@ -179,27 +164,15 @@ public class BeanSchema extends Schema {
     }
 
     static Map<String, Field<?>> createFieldMap(Collection<Field<?>> fields) {
-        Map<String, Field<?>> fieldMap = new LinkedHashMap<>();
-        fields.forEach((f) -> fieldMap.put(f.getName(), f));
-        return fieldMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static Map<String, AnnotatedField> createAnnotatedFieldMap(Class<?> type) {
-        Map<String, AnnotatedField> fields = new LinkedHashMap<>();
-        BeanDescription desc = getBeanDescription(type);
-        List<BeanPropertyDefinition> properties = desc.findProperties();
-        for (BeanPropertyDefinition def : properties) {
-            AnnotatedField field = def.getField();
-            if (null != field) {
-                String declaredName = def.getName();
-                fields.put(declaredName, field);
-            }
-        }
-        return fields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void processAnnotations(Map<String, Field<?>> fieldMap, Map<String, AnnotatedField> annotatedFieldMap) {
-        annotatedFieldMap.forEach((k,v) -> {
+        annotatedFieldMap.forEach((k, v) -> {
             AnnotatedField aF = v;
             Field<?> field = fieldMap.get(k);
             FieldFormat fieldFormat = aF.getAnnotation(FieldFormat.class);
@@ -215,25 +188,10 @@ public class BeanSchema extends Schema {
 
     private static Field<?> generateNumberField(Class<?> declaredClass, String name) {
         Field<?> field = null;
-        if ((declaredClass.equals(Integer.class))
-                || (declaredClass.equals(int.class))
-                || (declaredClass.equals(Long.class))
-                || (declaredClass.equals(long.class))
-                || (declaredClass.equals(Short.class))
-                || (declaredClass.equals(short.class))
-                || (declaredClass.equals(Byte.class))
-                || (declaredClass.equals(byte.class))
-                || (declaredClass.equals(BigInteger.class))
-                || (declaredClass.equals(AtomicInteger.class))
-                || (declaredClass.equals(AtomicLong.class))) {
+        if ((declaredClass.equals(Integer.class)) || (declaredClass.equals(int.class)) || (declaredClass.equals(Long.class)) || (declaredClass.equals(long.class)) || (declaredClass.equals(Short.class)) || (declaredClass.equals(short.class)) || (declaredClass.equals(Byte.class)) || (declaredClass.equals(byte.class)) || (declaredClass.equals(BigInteger.class)) || (declaredClass.equals(AtomicInteger.class)) || (declaredClass.equals(AtomicLong.class))) {
             field = new IntegerField(name);
         } else {
-            if ((declaredClass.equals(Float.class))
-                    || (declaredClass.equals(float.class))
-                    || (declaredClass.equals(Double.class))
-                    || (declaredClass.equals(double.class))
-                    || (declaredClass.equals(BigDecimal.class))
-                    || (declaredClass.equals(AtomicDouble.class))) {
+            if ((declaredClass.equals(Float.class)) || (declaredClass.equals(float.class)) || (declaredClass.equals(Double.class)) || (declaredClass.equals(double.class)) || (declaredClass.equals(BigDecimal.class)) || (declaredClass.equals(AtomicDouble.class))) {
                 field = new NumberField(name);
             }
         }

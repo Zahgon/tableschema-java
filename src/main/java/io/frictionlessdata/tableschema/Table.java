@@ -18,7 +18,6 @@ import io.frictionlessdata.tableschema.util.JsonUtil;
 import io.frictionlessdata.tableschema.util.TableSchemaUtil;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
-
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -26,35 +25,38 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * This class represents a CSV or JSON-array encoded  table with optional CSV specification
- * via a {@link org.apache.commons.csv.CSVFormat} and optional provable assurances towards format integrity via a Table
- * {@link io.frictionlessdata.tableschema.schema.Schema}.
+ *  This class represents a CSV or JSON-array encoded  table with optional CSV specification
+ *  via a {@link org.apache.commons.csv.CSVFormat} and optional provable assurances towards format integrity via a Table
+ *  {@link io.frictionlessdata.tableschema.schema.Schema}.
  *
- * Holding data is delegated to an instance of a {@link TableDataSource}, which has subclasses tailored to reading
- * data from CSV, JSON or String Arrays. Reading and optionally parsing data from String to Java objects is
- * delegated to one of the Iterator classes.
+ *  Holding data is delegated to an instance of a {@link TableDataSource}, which has subclasses tailored to reading
+ *  data from CSV, JSON or String Arrays. Reading and optionally parsing data from String to Java objects is
+ *  delegated to one of the Iterator classes.
  *
- * This class makes a semantic difference between constructors and the overloaded factory method {@link #fromSource}.
- * constructors are intended for capturing new data, while the `fromSource()` method is intended for reading existing
- * CSV or JSON data.
+ *  This class makes a semantic difference between constructors and the overloaded factory method {@link #fromSource}.
+ *  constructors are intended for capturing new data, while the `fromSource()` method is intended for reading existing
+ *  CSV or JSON data.
  *
- * Reading data from a Table instance is done via a {@link io.frictionlessdata.tableschema.iterator.TableIterator},
- * which can be configured to return table rows as:
- *<ul>
- * <li> Java objects if you supply a Bean class to the iterator. Each row will be converted to one instance
- *      of the Bean class</li>
- * <li> String arrays (parameter `cast` = false)</li>
- * <li> as Object arrays (parameter `cast` = true)</li>
- * <li> as a Map&lt;String,Object&gt; where key is the header name, and val is the data (parameter `keyed` = true)</li>
- * <li> or in an "extended" form (parameter `extended` = true) that returns an Object array where the first entry is the
- *      row number, the second is a String array holding the headers, and the third is an Object array holding
- *      the row data.</li>
- *</ul>
- *  Roughly implemented after https://github.com/frictionlessdata/tableschema-py/blob/master/tableschema/table.py
+ *  Reading data from a Table instance is done via a {@link io.frictionlessdata.tableschema.iterator.TableIterator},
+ *  which can be configured to return table rows as:
+ * <ul>
+ *  <li> Java objects if you supply a Bean class to the iterator. Each row will be converted to one instance
+ *       of the Bean class</li>
+ *  <li> String arrays (parameter `cast` = false)</li>
+ *  <li> as Object arrays (parameter `cast` = true)</li>
+ *  <li> as a Map&lt;String,Object&gt; where key is the header name, and val is the data (parameter `keyed` = true)</li>
+ *  <li> or in an "extended" form (parameter `extended` = true) that returns an Object array where the first entry is the
+ *       row number, the second is a String array holding the headers, and the third is an Object array holding
+ *       the row data.</li>
+ * </ul>
+ *   Roughly implemented after https://github.com/frictionlessdata/tableschema-py/blob/master/tableschema/table.py
  */
-public class Table{
+public class Table {
+
     private TableDataSource dataSource = null;
+
     private Schema schema = null;
+
     private CSVFormat format = TableDataSource.getDefaultCsvFormat();
 
     @JsonIgnore
@@ -63,7 +65,8 @@ public class Table{
     /**
      * Constructor for an empty Table. It contains neither data nor is it controlled by a Schema
      */
-    public Table() { }
+    public Table() {
+    }
 
     /**
      * Constructor for a Table from a Collection of Java Beans and the Bean class.
@@ -97,10 +100,7 @@ public class Table{
      * @param dataSource the input data
      */
     public static Table fromSource(BeanTableDataSource dataSource) {
-        Table table = new Table();
-        table.dataSource = dataSource;
-        table.schema = BeanSchema.infer(dataSource.getBeanClass());
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -111,20 +111,8 @@ public class Table{
      * @param format The expected CSVFormat if data is a CSV-containing InputStream; ignored for JSON data.
      *               Can be `null`
      */
-    public static Table fromSource(InputStream data, InputStream schema, CSVFormat format){
-        Table table = new Table();
-        table.dataSource = TableDataSource.fromSource(data);
-        if (null != schema) {
-            try {
-                table.schema = Schema.fromJson(schema, true);
-            } catch (IOException ex) {
-                throw new TableIOException(ex);
-            }
-        }
-        if (null != format) {
-            table.setCsvFormat(format);
-        }
-        return table;
+    public static Table fromSource(InputStream data, InputStream schema, CSVFormat format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,12 +125,7 @@ public class Table{
      *               Can be `null`
      */
     public static Table fromSource(File dataSource, File basePath, Schema schema, CSVFormat format) {
-        Table table = fromSource(dataSource, basePath);
-        table.schema = schema;
-        if (null != format) {
-            table.setCsvFormat(format);
-        }
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -152,9 +135,7 @@ public class Table{
      * @param basePath Parent directory
      */
     public static Table fromSource(File dataSource, File basePath) {
-        Table table = new Table();
-        table.dataSource = TableDataSource.fromSource(dataSource, basePath);
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -162,9 +143,7 @@ public class Table{
      * @param data the CSV or JSON content for the Table
      */
     public static Table fromSource(String data) {
-        Table table = new Table();
-        table.dataSource = TableDataSource.fromSource(data);
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -175,29 +154,16 @@ public class Table{
      *               Can be `null`
      */
     public static Table fromSource(String data, Schema schema, CSVFormat format) {
-        Table table = new Table();
-        table.schema = schema;
-        table.dataSource = TableDataSource.fromSource(data);
-        if (null != format) {
-            table.setCsvFormat(format);
-        }
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Create Table from a URL containing either CSV or JSON and without either a Schema or a CSVFormat.
      * @param dataSource the URL for the CSV or JSON content
      */
-    public static Table fromSource(URL dataSource)  {
-        try {
-            Table table = new Table();
-            table.dataSource = TableDataSource.fromSource(dataSource.openStream());
-            return table;
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
+    public static Table fromSource(URL dataSource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Create Table from a URL containing either CSV or JSON and with  a Schema and a CSVFormat.
@@ -207,15 +173,7 @@ public class Table{
      *               Can be `null`
      */
     public static Table fromSource(URL dataSource, URL schemaUrl, CSVFormat format) {
-        try {
-            Schema schema = null;
-            if (null != schemaUrl) {
-                schema = Schema.fromJson(schemaUrl, true);
-            }
-            return fromSource(dataSource, schema, format);
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -226,12 +184,7 @@ public class Table{
      *               Can be `null`
      */
     public static Table fromSource(URL dataSource, Schema schema, CSVFormat format) {
-        Table table = fromSource(dataSource);
-        table.schema = schema;
-        if (null != format) {
-            table.setCsvFormat(format);
-        }
-        return table;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -242,8 +195,8 @@ public class Table{
      * @param relations Whether references to other data sources get resolved
      * @return Iterator that returns rows as bean instances.
      */
-    public BeanIterator<?> iterator(Class<?> beanType, boolean relations){
-        return new BeanIterator(this,  beanType, relations);
+    public BeanIterator<?> iterator(Class<?> beanType, boolean relations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -256,7 +209,7 @@ public class Table{
      * @return Iterator returning table rows as Object/String Arrays
      */
     public Iterator<Object[]> iterator() {
-        return new TableIterator<>(this, false, false, true, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -286,8 +239,8 @@ public class Table{
      *
      * @return Interator returning table rows as Objects, either Arrays or Maps
      */
-    public Iterator<Object> iterator(boolean keyed, boolean extended, boolean cast, boolean relations){
-       return new TableIterator<>(this, keyed, extended, cast, relations);
+    public Iterator<Object> iterator(boolean keyed, boolean extended, boolean cast, boolean relations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -297,7 +250,7 @@ public class Table{
      * @return Iterator that returns rows as string arrays.
      */
     public Iterator<String[]> stringArrayIterator() {
-        return new SimpleTableIterator(this, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -308,7 +261,7 @@ public class Table{
      * @return Iterator that returns rows as string arrays.
      */
     public Iterator<String[]> stringArrayIterator(boolean relations) {
-        return new SimpleTableIterator(this, relations);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -318,7 +271,7 @@ public class Table{
      * @return Iterator that returns rows as Maps.
      */
     public Iterator<Map<String, Object>> mappingIterator() {
-        return new TableIterator<>(this, true, false, true, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -329,8 +282,8 @@ public class Table{
      * @param relations Whether references to other data sources get resolved
      * @return Iterator that returns rows as Maps.
      */
-    public Iterator<Map<String, Object>> mappingIterator(boolean extended, boolean cast, boolean relations){
-        return new TableIterator<>(this, true, extended, cast, relations);
+    public Iterator<Map<String, Object>> mappingIterator(boolean extended, boolean cast, boolean relations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -338,7 +291,7 @@ public class Table{
      * @return the used charset
      */
     public Charset getCharset() {
-        return charset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -346,17 +299,11 @@ public class Table{
      * @param charset the charset to use
      */
     public void setCharset(Charset charset) {
-        this.charset = charset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Map<Integer, Integer> getSchemaHeaderMapping() {
-        if (null == schema) {
-            return TableSchemaUtil
-                    .createSchemaHeaderMapping(dataSource.getHeaders(), dataSource.getHeaders(), true);
-        } else {
-            return TableSchemaUtil
-                    .createSchemaHeaderMapping(dataSource.getHeaders(), schema.getHeaders(), dataSource.hasReliableHeaders());
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -372,11 +319,8 @@ public class Table{
      *
      * @return an array of header names
      */
-    public String[] getHeaders(){
-        if (null != schema) {
-            return schema.getHeaders();
-        }
-        return this.dataSource.getHeaders();
+    public String[] getHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -391,28 +335,8 @@ public class Table{
      *
      * @return A list of table rows.
      */
-    public List<Object[]> read(boolean cast){
-        if(cast && (null == schema)){
-            throw new TableSchemaException("Cannot cast without a schema");
-        }
-        if(cast && this.schema.isEmpty()){
-            throw new InvalidCastException("Schema has no fields");
-        }
-        
-        List<Object[]> rows = new ArrayList<>();
-        try {
-            Iterator<Object> iter = this.iterator(false, false, cast, false);
-            while (iter.hasNext()) {
-                Object row = iter.next();
-                rows.add((Object[]) row);
-            }
-        } catch (InvalidCastException ex) {
-            throw ex;
-        } catch (Exception ex) {
-            throw new RuntimeException(ex);
-        }
-
-        return rows;
+    public List<Object[]> read(boolean cast) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -427,9 +351,8 @@ public class Table{
      *
      * @return A list of table rows.
      */
-    public List<Object[]> read(){
-        boolean cast = (null != schema);
-        return read(cast);
+    public List<Object[]> read() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -442,30 +365,7 @@ public class Table{
      * @return A JSON representation of the data as a String.
      */
     public String asJson() {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        Schema schema = (null != this.schema) ? this.schema : this.inferSchema();
-
-        Iterator<Object> iter = this.iterator(false, false, true, false);
-        iter.forEachRemaining((rec) -> {
-            Object[] row = (Object[])rec;
-            Map<String, Object> obj = new LinkedHashMap<>();
-            int i = 0;
-            for (Field field : schema.getFields()) {
-                Object s = row[i];
-                obj.put(field.getName(), field.formatValueForJson(s));
-                i++;
-            }
-            rows.add(obj);
-        });
-
-        String retVal = null;
-        ObjectMapper mapper = JsonUtil.getInstance().getMapper();
-        try {
-            retVal = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(rows);
-        } catch (JsonProcessingException ex) {
-            throw new JsonSerializingException(ex);
-        }
-        return retVal;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -475,7 +375,7 @@ public class Table{
      * @return A CSV representation of the data as a String.
      */
     public String asCsv() {
-        return asCsv(null, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -494,38 +394,7 @@ public class Table{
      * @return A CSV representation of the data as a String.
      */
     public String asCsv(CSVFormat format, String[] headerNames) {
-        StringBuilder out = new StringBuilder();
-        try {
-            if (null == headerNames) {
-                return asCsv(format, getHeaders());
-            }
-            CSVFormat locFormat = (null != format)
-                    ? format
-                    : TableDataSource.getDefaultCsvFormat();
-
-            locFormat = locFormat.builder().setHeader(headerNames).get();
-            CSVPrinter csvPrinter = new CSVPrinter(out, locFormat);
-
-            String[] headers = getHeaders();
-            Map<Integer, Integer> mapping
-                    = TableSchemaUtil.createSchemaHeaderMapping(headers, headerNames, dataSource.hasReliableHeaders());
-            if ((null != schema)) {
-                writeCSVData(mapping, schema, csvPrinter);
-            } else {
-                writeCSVData(mapping, csvPrinter);
-            }
-            csvPrinter.close();
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
-        String result = out.toString();
-        if (result.endsWith("\n")) {
-            result = result.substring(0, result.length() - 1);
-        }
-        if (result.endsWith("\r")) {
-            result = result.substring(0, result.length() - 1);
-        }
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -535,29 +404,7 @@ public class Table{
      * @param dataFormat the format to use, either CSV or JSON.
      */
     public void write(Writer out, TableDataSource.Format dataFormat) {
-        try  {
-            if (dataFormat.equals(TableDataSource.Format.FORMAT_CSV)) {
-                try {
-                    String[] headers;
-                    if (null != schema) {
-                        List<String> fieldNames = schema.getFields().stream().map(Field::getName).toList();
-                        headers = fieldNames.toArray(new String[0]);
-                    } else {
-                        headers = dataSource.getHeaders();
-                    }
-                    writeCsv(out, this.format, headers);
-                } catch (Exception ex) {
-                    if (ex instanceof RuntimeException)
-                        throw ex;
-                    throw new RuntimeException(ex);
-                }
-            } else if (dataFormat.equals(TableDataSource.Format.FORMAT_JSON)) {
-                String content = this.asJson();
-                out.write(content);
-            }
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -568,12 +415,7 @@ public class Table{
      * @param format the CSV format to use
      */
     public void writeCsv(Writer out, CSVFormat format) {
-        CSVFormat oldFormat = this.format;
-        if (null != format) {
-            this.format = format;
-        }
-        write(out, TableDataSource.Format.FORMAT_CSV);
-        this.format = oldFormat;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -583,12 +425,8 @@ public class Table{
      * @param outputFile the File to write to
      * @param format the CSV format to use
      */
-    public void writeCsv(File outputFile, CSVFormat format){
-        try (FileWriter fw = new FileWriter(outputFile, charset)) {
-            writeCsv(fw, format);
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
+    public void writeCsv(File outputFile, CSVFormat format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -608,30 +446,7 @@ public class Table{
      * @throws TableSchemaException thrown if something goes wrong retrieving the table headers
      */
     public void validate() throws TableValidationException, TableSchemaException {
-        if (null == schema)
-            return;
-        String[] headers = dataSource.getHeaders();
-        // if the data has no headers (CSV table without header row), we can't validate against the Schema
-        if (null == headers) {
-            return;
-        }
-        List<String> declaredHeaders = schema.getFields().stream().map(Field::getName).toList();
-        List<String> foundHeaders = Arrays.asList(headers);
-        //If we have JSON data, fields with `null` values might be omitted, therefore do not do a strict check
-        if (dataSource.hasReliableHeaders()) {
-            for (String col : declaredHeaders) {
-                if (!foundHeaders.contains(col)) {
-                    throw new TableValidationException("Declared column " + col + " not found in data");
-                }
-            }
-        }
-        for (String col : headers) {
-            if (!declaredHeaders.contains(col)) {
-                throw new TableValidationException("Found undeclared column: "+col);
-            }
-        }
-        if (null != schema)
-            schema.validate(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -646,10 +461,9 @@ public class Table{
      * on the Bean class.
      *
      * @return the created Schema
-     *
      */
-    public Schema inferSchema() throws TypeInferringException{
-        return inferSchema(-1);
+    public Schema inferSchema() throws TypeInferringException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -665,36 +479,21 @@ public class Table{
      * @param rowLimit The max numer of rows to scan. Huge input files can take a considerable time to infer.
      *
      * @return the created Schema
-     *
      */
-    public Schema inferSchema(int rowLimit) throws TypeInferringException{
-        try{
-            return inferSchema(getHeaders(),rowLimit);
-        }catch(Exception e){
-            throw new TypeInferringException(e);
-        }
+    public Schema inferSchema(int rowLimit) throws TypeInferringException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Schema inferSchema(String[] headers, int rowLimit) throws TypeInferringException{
-        try{
-            List<Object[]> data = read();
-            return Schema.infer(data, headers, rowLimit);
-
-        } catch(Exception e){
-            throw new TypeInferringException(e);
-        }
+    public Schema inferSchema(String[] headers, int rowLimit) throws TypeInferringException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public Table setCsvFormat(CSVFormat format) {
-        this.format = format;
-        if ((null != dataSource) && (dataSource instanceof CsvTableDataSource)) {
-            ((CsvTableDataSource) dataSource).setFormat(format);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CSVFormat getCsvFormat() {
-        return format;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -702,8 +501,8 @@ public class Table{
      *
      * @return the active Schema
      */
-    public Schema getSchema(){
-        return this.schema;
+    public Schema getSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -712,18 +511,15 @@ public class Table{
      * @param schema the Schema to set
      */
     public Table setSchema(Schema schema) {
-        this.schema = schema;
-        if (null != dataSource)
-            validate();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Get the current TableDataSource for this Table
      * @return the active TableDataSource
      */
-    public TableDataSource getTableDataSource(){
-        return this.dataSource;
+    public TableDataSource getTableDataSource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -732,47 +528,18 @@ public class Table{
      * @param fmt the TableDataSource to set
      */
     public Table setTableDataSource(TableDataSource fmt) {
-        this.dataSource = fmt;
-        if (null != schema)
-            validate();
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Table table = (Table) o;
-        boolean equals;
-        try {
-            equals = Arrays.equals(table.getHeaders(), ((Table) o).getHeaders());
-            if ((this.schema != null) && (table.schema != null)) {
-                equals = equals & this.schema.equals(table.schema);
-            } else {
-                equals = equals & table.inferSchema(10).equals(((Table) o).inferSchema(10));
-            }
-            List<Object[]> data = table.read();
-            List<Object[]> oData = ((Table) o).read();
-            equals = equals & data.size() == oData.size();
-            Iterator<Object> iterator = this.iterator(false, false, false, true);
-            Iterator<Object> oIter = ((Table) o).iterator(false, false, false, true);
-            while (iterator.hasNext()) {
-                Object[] arr = (Object[]) iterator.next();
-                Object[] oArr = (Object[]) oIter.next();
-                equals = equals & Arrays.equals(arr, oArr);
-            }
-            return equals;
-        } catch (Exception ex) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(dataSource, schema, format);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-
 
     /**
      * Write as CSV file, the `format` parameter decides on the CSV options. If it is
@@ -788,16 +555,11 @@ public class Table{
                 writeCsv(out, format, getHeaders());
                 return;
             }
-            CSVFormat locFormat = (null != format)
-                    ? format
-                    : TableDataSource.getDefaultCsvFormat();
-
+            CSVFormat locFormat = (null != format) ? format : TableDataSource.getDefaultCsvFormat();
             locFormat = locFormat.builder().setHeader(sortedHeaders).get();
             CSVPrinter csvPrinter = new CSVPrinter(out, locFormat);
-
             String[] headers = getHeaders();
-            Map<Integer, Integer> mapping
-                    = TableSchemaUtil.createSchemaHeaderMapping(headers, sortedHeaders, dataSource.hasReliableHeaders());
+            Map<Integer, Integer> mapping = TableSchemaUtil.createSchemaHeaderMapping(headers, sortedHeaders, dataSource.hasReliableHeaders());
             if ((null != schema)) {
                 writeCSVData(mapping, schema, csvPrinter);
             } else {
@@ -808,7 +570,6 @@ public class Table{
             throw new TableIOException(ex);
         }
     }
-
 
     /**
      * Append the data to a {@link org.apache.commons.csv.CSVPrinter}. Each cell is formatted via the corresponding
@@ -821,7 +582,7 @@ public class Table{
     private void writeCSVData(Map<Integer, Integer> mapping, Schema schema, CSVPrinter csvPrinter) {
         Iterator<Object> iter = this.iterator(false, false, true, false);
         iter.forEachRemaining((rec) -> {
-            Object[] row = (Object[])rec;
+            Object[] row = (Object[]) rec;
             Object[] sortedRec = new Object[row.length];
             for (int i = 0; i < row.length; i++) {
                 sortedRec[mapping.get(i)] = row[i];
@@ -833,7 +594,6 @@ public class Table{
                 obj.add(field.formatValueAsString(s));
                 i++;
             }
-
             try {
                 csvPrinter.printRecord(obj);
             } catch (Exception ex) {
@@ -852,17 +612,15 @@ public class Table{
     private void writeCSVData(Map<Integer, Integer> mapping, CSVPrinter csvPrinter) {
         Iterator<Object> iter = this.iterator(false, false, false, false);
         iter.forEachRemaining((rec) -> {
-            Object[] row = (Object[])rec;
+            Object[] row = (Object[]) rec;
             Object[] sortedRec = new Object[row.length];
             for (int i = 0; i < row.length; i++) {
                 sortedRec[mapping.get(i)] = row[i];
             }
             List<String> obj = new ArrayList<>();
-
             for (Object s : sortedRec) {
                 obj.add((null != s) ? s.toString() : "");
             }
-
             try {
                 csvPrinter.printRecord(obj);
             } catch (Exception ex) {

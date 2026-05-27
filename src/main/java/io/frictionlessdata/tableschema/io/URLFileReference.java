@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.net.URL;
 
 public class URLFileReference implements FileReference<URL> {
+
     URL inputFile;
+
     InputStream is;
 
     public URLFileReference(URL source) {
@@ -14,26 +16,21 @@ public class URLFileReference implements FileReference<URL> {
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (null == is)
-            is = inputFile.openStream();
-        return is;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLocator() {
-        return inputFile.toExternalForm();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     @Override
-    public String getFileName(){
-        String[] pathParts = inputFile.getFile().split("/");
-        return pathParts[pathParts.length-1];
+    public String getFileName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() throws IOException {
-        if (null != is)
-            is.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -6,7 +6,6 @@ import io.frictionlessdata.tableschema.exception.TableIOException;
 import io.frictionlessdata.tableschema.inputstream.ByteOrderMarkStrippingInputStream;
 import io.frictionlessdata.tableschema.util.JsonUtil;
 import org.apache.commons.csv.CSVFormat;
-
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -34,8 +33,11 @@ import java.util.zip.ZipFile;
  * This class and its subclasses will strip Unicode BOMs from the input data
  */
 public interface TableDataSource {
+
     String UTF16_BOM = "\ufeff";
+
     String UTF8_BOM = "\u00ef\u00bb\u00bf";
+
     /**
      * Returns an Iterator that returns String arrays containing
      * one row of data each.
@@ -69,14 +71,7 @@ public interface TableDataSource {
      * @return DataSource created from input String
      */
     static TableDataSource fromSource(String input) {
-        try {
-            // JSON array generation. If an exception is thrown -> probably CSV data
-            ArrayNode json = JsonUtil.getInstance().createArrayNode(input);
-            return new JsonArrayTableDataSource(json);
-        } catch (Exception ex) {
-            // JSON parsing failed, treat it as a CSV
-            return new CsvTableDataSource(input);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -85,12 +80,7 @@ public interface TableDataSource {
      * @return DataSource created from input File
      */
     static TableDataSource fromSource(File input, File workDir) {
-        try {
-            String content = getFileContents(input.getPath(), workDir);
-            return fromSource(content);
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -99,33 +89,11 @@ public interface TableDataSource {
      * @return DataSource created from input String
      */
     static TableDataSource fromSource(InputStream input) {
-        String content = readSkippingBOM(input);
-        return fromSource(content);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String getFileContents(String path, File workDir) throws IOException {
-        String lines;
-        if (workDir.getName().endsWith(".zip")) {
-            //have to exchange the backslashes on Windows, as
-            //zip paths are forward slashed.
-            if (File.separator.equals("\\"))
-                path = path.replaceAll("\\\\", "/");
-            ZipFile zipFile = new ZipFile(workDir.getAbsolutePath());
-            ZipEntry entry = zipFile.getEntry(path);
-            InputStream stream = zipFile.getInputStream(entry);
-            lines = readSkippingBOM(stream);
-        } else {
-            // The path value can either be a relative path or a full path.
-            // If it's a relative path then build the full path by using the working directory.
-            // Caution: here, we cannot simply use provided paths, we have to check
-            // they are neither absolute path or relative parent paths (../)
-            // see:
-            //    - https://github.com/frictionlessdata/tableschema-java/issues/29
-            //    - https://frictionlessdata.io/specs/data-resource/#url-or-path
-            Path resolvedPath = TableDataSource.toSecure(new File(path).toPath(), workDir.toPath());
-            lines = readSkippingBOM(new FileInputStream(resolvedPath.toFile()));
-        }
-        return lines;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -136,63 +104,20 @@ public interface TableDataSource {
      * @return Contents of the InputStream as a String
      */
     static String readSkippingBOM(InputStream is) {
-        String content;
-        try (ByteOrderMarkStrippingInputStream bims  = new ByteOrderMarkStrippingInputStream(is);
-             InputStreamReader isr = new InputStreamReader(bims.skipBOM(), bims.getCharset());
-             BufferedReader rdr = new BufferedReader(isr)) {
-                content = rdr.lines().collect(Collectors.joining("\n"));
-        } catch (IOException ex) {
-            throw new TableIOException(ex);
-        }
-        return content;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static CSVFormat getDefaultCsvFormat() {
-        return CSVFormat.RFC4180
-                .builder()
-                .setHeader()
-                .setIgnoreSurroundingSpaces(true)
-                .setRecordSeparator("\n")
-                .get();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static String trimBOM(String input) {
-        if (null == input)
-            return null;
-        if( input.startsWith(UTF16_BOM)) {
-            input = input.substring(1);
-        } else if( input.startsWith(UTF8_BOM)) {
-            input = input.substring(3);
-        }
-        return input;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     //https://docs.oracle.com/javase/tutorial/essential/io/pathOps.html
     static Path toSecure(Path testPath, Path referencePath) throws IOException {
-        // catch paths starting with "/" but on Windows where they get rewritten
-        // to start with "\"
-        if (testPath.startsWith(File.separator))
-            throw new IllegalArgumentException("Input path must be relative");
-        if (testPath.isAbsolute()){
-            throw new IllegalArgumentException("Input path must be relative");
-        }
-        if (!referencePath.isAbsolute()) {
-            throw new IllegalArgumentException("Reference path must be absolute");
-        }
-        if (testPath.toFile().isDirectory()){
-            throw new IllegalArgumentException("Input path cannot be a directory");
-        }
-        final Path resolvedPath = referencePath.resolve(testPath).normalize();
-        if (!Files.exists(resolvedPath))
-            throw new FileNotFoundException("File "+resolvedPath+" does not exist");
-        if (!resolvedPath.toFile().isFile()){
-            throw new IllegalArgumentException("Input must be a file");
-        }
-        if (!resolvedPath.startsWith(referencePath)) {
-            throw new IllegalArgumentException("Input path escapes the base path");
-        }
-
-        return resolvedPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -207,17 +132,18 @@ public interface TableDataSource {
      * @return the default Charset
      */
     public static Charset getDefaultEncoding() {
-        return StandardCharsets.UTF_8;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Data format, currently either CSV or JSON. Formats like Excel are not supported
      */
     enum Format {
-        FORMAT_CSV("csv"),
-        FORMAT_JSON("json");
+
+        FORMAT_CSV("csv"), FORMAT_JSON("json");
 
         private static final Map<String, Format> lookup = new HashMap<>();
+
         private final String label;
 
         Format(String label) {
@@ -225,17 +151,16 @@ public interface TableDataSource {
         }
 
         public String getLabel() {
-            return label;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public static Format byName(String label) {
-            return lookup.get(label);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /*
             Populate lookup dict at load time
          */
-
         static {
             for (Format env : Format.values()) {
                 lookup.put(env.getLabel(), env);

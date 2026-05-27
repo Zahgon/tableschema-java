@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.frictionlessdata.tableschema.exception.ForeignKeyException;
 import io.frictionlessdata.tableschema.exception.ValidationException;
 import io.frictionlessdata.tableschema.util.JsonUtil;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -15,11 +14,11 @@ import java.util.List;
  * This implements a reference from one Table to another. Weirdly, this is in tableschema as per
  * the spec: https://specs.frictionlessdata.io/table-schema/#foreign-keys while it is used from
  * the datapackage standard (Tables have no notion of resources).
- * 
  */
-
 public class Reference {
+
     private static final String JSON_KEY_RESOURCE = "resource";
+
     private static final String JSON_KEY_FIELDS = "fields";
 
     @JsonProperty(JSON_KEY_RESOURCE)
@@ -34,7 +33,8 @@ public class Reference {
     @JsonIgnore
     private final ArrayList<ValidationException> errors = new ArrayList<>();
 
-    public Reference(){}
+    public Reference() {
+    }
 
     public Reference(String resource, Object fields, boolean strict) {
         this.resourceName = resource;
@@ -43,65 +43,43 @@ public class Reference {
         this.validate();
     }
 
-
     @JsonIgnore
-    public String getResource(){
-        return this.resourceName;
+    public String getResource() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
-    public void setResource(String resource){
-        this.resourceName = resource;
+    public void setResource(String resource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
-    public <Any> Any getFields(){
-        return (Any)this.fields;
+    public <Any> Any getFields() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
-    public void setFields(Object fields){
-        this.fields = fields;
+    public void setFields(Object fields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public boolean isStrictValidation() {
-        return strictValidation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public void setStrictValidation(boolean strictValidation) {
-        this.strictValidation = strictValidation;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @JsonIgnore
-    public List<String> getFieldNames(){
-        if (this.fields instanceof String){
-            return Collections.singletonList((String)this.fields);
-        } else if (this.fields instanceof Collection){
-            return new ArrayList<>( (Collection<String>)this.fields);
-        } else {
-            throw new IllegalArgumentException("Invalid fields type in reference: "+this.fields.getClass().getName());
-        }
+    public List<String> getFieldNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
-    public final void validate() throws ForeignKeyException{
-        errors.clear();
-        ForeignKeyException fke = null;
-        if(this.resourceName == null || this.fields == null){
-            fke = new ForeignKeyException("A foreign key's reference must have the fields and resource properties.");
-            
-        }else if(!(this.fields instanceof String) && !(this.fields instanceof Collection)){
-            fke = new ForeignKeyException("The foreign key's reference fields property must be a string or an array.");
-        }
-        if(fke != null){
-            if(this.strictValidation){
-                throw fke;
-            }else{
-                errors.add(fke);
-            }
-        }
+
+    public final void validate() throws ForeignKeyException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -110,7 +88,7 @@ public class Reference {
      */
     @JsonIgnore
     @Deprecated
-    public String getJson(){
+    public String getJson() {
         return asJson();
     }
 
@@ -119,12 +97,12 @@ public class Reference {
      * @return String-serialized JSON Object containing the properties of this  foreign key reference
      */
     @JsonIgnore
-    public String asJson(){
-        return JsonUtil.getInstance().serialize(this);
+    public String asJson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
-    public ArrayList<ValidationException> getErrors(){
-        return errors;
+    public ArrayList<ValidationException> getErrors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

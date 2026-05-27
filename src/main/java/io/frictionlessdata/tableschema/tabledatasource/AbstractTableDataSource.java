@@ -6,30 +6,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
- * 
  */
 public abstract class AbstractTableDataSource<T> implements TableDataSource {
+
     String[] headers;
+
     T dataSource = null;
+
     File workDir;
 
-    AbstractTableDataSource(){}
+    AbstractTableDataSource() {
+    }
 
-    AbstractTableDataSource(T dataSource){
+    AbstractTableDataSource(T dataSource) {
         this.dataSource = dataSource;
     }
 
-
     @Override
     public List<String[]> getDataAsStringArray() {
-        List<String[]> data = new ArrayList<>();
-        iterator().forEachRemaining(data::add);
-        return data;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     String getFileContents(String path) throws IOException {
-        return TableDataSource.getFileContents(path, workDir);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

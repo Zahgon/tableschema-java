@@ -4,7 +4,7 @@ import io.frictionlessdata.tableschema.Table;
 
 public class SimpleTableIterator extends TableIterator<String[]> {
 
-    public SimpleTableIterator(Table table)  {
+    public SimpleTableIterator(Table table) {
         super(table);
     }
 
@@ -15,16 +15,6 @@ public class SimpleTableIterator extends TableIterator<String[]> {
 
     @Override
     public String[] next() {
-        String[] row = this.wrappedIterator.next();
-        if (null != schema) {
-            String[] newRow = new String[row.length];
-            for (int i = 0; i < row.length; i++) {
-                newRow[mapping.get(i)] = row[i];
-            }
-            return newRow;
-        } else {
-            return row;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

@@ -18,7 +18,6 @@ import io.frictionlessdata.tableschema.io.URLFileReference;
 import io.frictionlessdata.tableschema.util.JsonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -47,13 +46,17 @@ import java.util.stream.Collectors;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(value = Include.NON_EMPTY)
-@JsonPropertyOrder({"fields", "missingValues", "primaryKey", "foreignKeys"})
-public class Schema implements SchemaInterface{
+@JsonPropertyOrder({ "fields", "missingValues", "primaryKey", "foreignKeys" })
+public class Schema implements SchemaInterface {
+
     private static final Logger log = LoggerFactory.getLogger(Schema.class);
 
     public static final String JSON_KEY_FIELDS = "fields";
+
     public static final String JSON_KEY_MISSING_VALUES = "missingValues";
+
     public static final String JSON_KEY_PRIMARY_KEY = "primaryKey";
+
     public static final String JSON_KEY_FOREIGN_KEYS = "foreignKeys";
 
     /**
@@ -99,7 +102,6 @@ public class Schema implements SchemaInterface{
     @JsonIgnore
     private final List<ValidationException> errors = new ArrayList<>();
 
-
     @JsonIgnore
     FileReference<?> reference;
 
@@ -130,7 +132,6 @@ public class Schema implements SchemaInterface{
     public Schema(Collection<Field<?>> fields, boolean strict) throws ValidationException {
         this.strictValidation = strict;
         this.fields = new ArrayList<>(fields);
-
         initValidator();
         validate();
     }
@@ -143,13 +144,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException thrown if reading from the stream or parsing throws an exception
      */
     public static Schema fromJson(InputStream inStream, boolean strict) throws IOException {
-        InputStreamReader inputStreamReader = new InputStreamReader(inStream, StandardCharsets.UTF_8);
-        BufferedReader br = new BufferedReader(inputStreamReader);
-        String schemaString = br.lines().collect(Collectors.joining("\n"));
-        inputStreamReader.close();
-        br.close();
-
-        return fromJson(schemaString, strict);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,8 +155,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException thrown if reading from the stream or parsing throws an exception
      */
     public static Schema fromJson(URL schemaUrl, boolean strict) throws IOException {
-        FileReference<URL> reference = new URLFileReference(schemaUrl);
-        return fromJson(reference, strict);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -172,10 +166,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException thrown if reading from the stream or parsing throws an exception
      */
     public static Schema fromJson(FileReference<?> reference, boolean strict) throws IOException {
-        Schema schema = fromJson(reference.getInputStream(), strict);
-        schema.reference = reference;
-        reference.close();
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -186,8 +177,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException thrown if reading from the stream or parsing throws an exception
      */
     public static Schema fromJson(File schemaFile, boolean strict) throws IOException {
-        FileReference<File> reference = new LocalFileReference(schemaFile);
-        return fromJson(reference, strict);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -198,10 +188,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException thrown if reading from the stream or parsing throws an exception
      */
     public static Schema fromJson(String schemaJson, boolean strict) throws IOException {
-        Schema schema = JsonUtil.getInstance().deserialize(schemaJson, new TypeReference<>() {});
-        schema.strictValidation = strict;
-        schema.validate();
-        return schema;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -213,7 +200,7 @@ public class Schema implements SchemaInterface{
      * @throws TypeInferringException if inferring of the Schema fails
      */
     public static Schema infer(List<Object[]> data, String[] headers) throws TypeInferringException, IOException {
-        return fromJson(TypeInferrer.getInstance().infer(data, headers), true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -227,7 +214,7 @@ public class Schema implements SchemaInterface{
      * @throws IOException            if an underlying IOException is thrown
      */
     public static Schema infer(List<Object[]> data, String[] headers, int rowLimit) throws TypeInferringException, IOException {
-        return fromJson(TypeInferrer.getInstance().infer(data, headers, rowLimit), true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -250,7 +237,7 @@ public class Schema implements SchemaInterface{
      * @throws RuntimeException     if an IOException occurs while reading from files or URLs
      */
     public static Schema infer(Object data, Charset charset) {
-        return infer(data, charset, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -270,123 +257,8 @@ public class Schema implements SchemaInterface{
      *                              or if schemas inferred from different sources are not equal
      * @throws RuntimeException     if an IOException occurs while reading from files or URLs
      */
-    public static Schema infer(
-            Object data,
-            Charset charset,
-            int rowLimit) {
-        List<File> paths = new ArrayList<>();
-        List<URL> urls = new ArrayList<>();
-        List<String> s = new ArrayList<>();
-        if (data != null) {
-            if (data instanceof String) {
-                s.add((String)data);
-            } else if (data instanceof ArrayNode) {
-                s.add(JsonUtil.getInstance().serialize(data));
-            } else if (data instanceof List) {
-                // check to see wehther the list contains URLs or file paths for later processing
-                for (Object row : (List<?>) data) {
-                    if (row instanceof String) {
-                        try {
-                           URL url = new URL((String) row); // Check if it's a valid URL
-                            urls.add(url);
-                        } catch (Exception e) {
-                            // Not a valid URL, treat as local file path
-                            try {
-                                Files.readString(new File((String)row).toPath()); // Check if it's a valid file path
-                                paths.add(new File((String)row));
-                            } catch (Exception e2) {
-                                // Not a valid file path, treat as string data
-                                s.add((String)row);
-                            }
-                        }
-
-                    } else if (row instanceof File) {
-                        paths.add((File) row);
-                    } else if (row instanceof URL) {
-                        urls.add((URL) row);
-                    } else if (row != null) {
-                        throw new TypeInferringException("Unsupported data type for inferring schema: " + row.getClass().getSimpleName());
-                    }
-                }
-            } else if (data instanceof String[]) {
-                // check to see wehther the list contains URLs or file paths for later processing
-                for (String row : (String[]) data) {
-                    if (row != null) {
-                        try {
-                            URL url = new URL(row); // Check if it's a valid URL
-                            urls.add(url);
-                        } catch (Exception e) {
-                            // Not a valid URL, treat as local file path
-                            try {
-                                Files.readString(new File(row).toPath()); // Check if it's a valid file path
-                                paths.add(new File(row));
-                            } catch (Exception e2) {
-                                // Not a valid file path, treat as string data
-                                s.add(row);
-                            }
-                        }
-
-                    }
-                }
-            } else if (data instanceof File[]) {
-                for (File row : (File[]) data) {
-                    if (row != null) {
-                        paths.add(row);
-                    }
-                }
-            } else if (data instanceof URL[]) {
-                for (URL row : (URL[]) data) {
-                    if (row != null) {
-                        urls.add(row);
-                    }
-                }
-            } else {
-                throw new IllegalStateException("Cannot infer schema from provided data type");
-            }
-        }
-        if (paths != null && !paths.isEmpty()) {
-            paths.forEach((f) -> {
-                try {
-                    s.add(Files.readString(f.toPath()));
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        }
-        if (urls != null && !urls.isEmpty()) {
-            urls.forEach((url) -> {
-                try {
-                    InputStream str = url.openStream();
-                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(str, charset))) {
-                        s.add(reader.lines().collect(Collectors.joining("\n")));
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-
-            });
-        }
-        if (s.isEmpty()){
-            throw new IllegalStateException("No valid data source provided for schema inference");
-        }
-        List<Schema> schemas = new ArrayList<>();
-        for (String str : s) {
-            Table table = Table.fromSource(str);
-            String[] headers = table.getHeaders();
-            Schema schema = table.inferSchema(headers, rowLimit);
-            schemas.add(schema);
-        }
-        Schema lastSchema = null;
-        for (Schema schema: schemas) {
-            if (null == lastSchema) {
-                lastSchema = schema;
-            } else {
-                if (!lastSchema.equals(schema)) {
-                    throw new IllegalStateException("Inferred schemas are not equal: " + lastSchema + " != " + schema);
-                }
-            }
-        }
-        return lastSchema;
+    public static Schema infer(Object data, Charset charset, int rowLimit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -397,18 +269,11 @@ public class Schema implements SchemaInterface{
     @Override
     @JsonIgnore
     public boolean isValid() {
-        try {
-            validate();
-            return errors.isEmpty();
-        } catch (ValidationException ve) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void writeJson(File outputFile) throws IOException {
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            writeJson(fos);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void writeJson(OutputStream output) throws IOException {
@@ -419,8 +284,7 @@ public class Schema implements SchemaInterface{
 
     @Override
     public void addField(Field<?> field) {
-        this.fields.add(field);
-        this.validate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -429,13 +293,12 @@ public class Schema implements SchemaInterface{
      * @param json serialized JSON oject
      */
     public void addField(String json) {
-        Field<?> field = Field.fromJson(json);
-        this.addField(field);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<Field<?>> getFields() {
-        return this.fields;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -445,39 +308,30 @@ public class Schema implements SchemaInterface{
      */
     @Override
     public Field<?> getField(String name) {
-        for (Field<?> field : this.fields) {
-            if (field.getName().equalsIgnoreCase(name)) {
-                return field;
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     public List<String> getFieldNames() {
-        return fields
-                .stream()
-                .map(Field::getName)
-                .collect(Collectors.toList());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public List<String> getMissingValues() {
-        return missingValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setMissingValues(List<String> missingValues) {
-        this.missingValues = missingValues;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @JsonIgnore
     public String[] getHeaders() {
-         return getFieldNames().toArray(new String[0]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FileReference<?> getReference() {
-        return reference;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -486,12 +340,7 @@ public class Schema implements SchemaInterface{
      * @return true if a field with the given names exists or false if no name matches
      */
     boolean hasField(String name) {
-        Field<?> field = fields
-                .stream()
-                .filter((f) -> f.getName().equals(name))
-                .findFirst()
-                .orElse(null);
-        return (null != field);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Deprecated
@@ -502,23 +351,12 @@ public class Schema implements SchemaInterface{
     @Override
     @JsonIgnore
     public boolean isEmpty() {
-        return this.getFields().isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public <Any> Any getPrimaryKey() {
-        if (Objects.isNull(primaryKey)) {
-            return null;
-        }
-        if (primaryKey instanceof String) {
-            return (Any) primaryKey;
-        } else if (primaryKey instanceof Collection<?>) {
-            Collection<?> collection = (Collection<?>) primaryKey;
-            final List<String> retVal = new ArrayList<>();
-            collection.forEach(k -> retVal.add(k.toString()));
-            return (Any) retVal.toArray(new String[0]);
-        }
-        throw new TableSchemaException("Unknown PrimaryKey type: " + primaryKey.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -528,14 +366,7 @@ public class Schema implements SchemaInterface{
      */
     @JsonProperty("primaryKey")
     public void setPrimaryKey(Object key) throws PrimaryKeyException {
-        if (key instanceof String) {
-            setPrimaryKey((String) key);
-        } else if (key instanceof Collection) {
-            ((Collection)key).forEach(k -> checkKey(k.toString()));
-        } else {
-            throw new PrimaryKeyException("Invalid primary key type: " + key.getClass());
-        }
-        this.primaryKey = key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -544,7 +375,7 @@ public class Schema implements SchemaInterface{
      * @param key the name of the primary key column
      */
     public void setPrimaryKey(String key) {
-        this.primaryKey = key;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -552,34 +383,23 @@ public class Schema implements SchemaInterface{
      *
      * @param keys the names of the compound primary key column
      */
-    public void setPrimaryKey(String[] keys){
-        List<String> pkList = new ArrayList<>(Arrays.asList(keys));
-        setPrimaryKey(pkList);
+    public void setPrimaryKey(String[] keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @JsonIgnore
     List<String> getPrimaryKeyParts() {
-        if (null == primaryKey) {
-            return Collections.emptyList();
-        }
-        if (primaryKey instanceof String)
-            return Collections.singletonList((String) primaryKey);
-        if (primaryKey instanceof Collection) {
-            final List<String> retVal = new ArrayList<>();
-            ((Collection) primaryKey).forEach(k -> retVal.add(k.toString()));
-            return retVal;
-        }
-        throw new TableSchemaException("Unknown PrimaryKey type: " + primaryKey.getClass());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public List<ForeignKey> getForeignKeys() {
-        return this.foreignKeys;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public List<ValidationException> getErrors(){
-        return this.errors;
+    public List<ValidationException> getErrors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -594,12 +414,11 @@ public class Schema implements SchemaInterface{
 
     @JsonIgnore
     public String asJson() {
-        return JsonUtil.getInstance().serialize(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     void addForeignKey(ForeignKey foreignKey) {
-        this.foreignKeys.add(foreignKey);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -612,32 +431,17 @@ public class Schema implements SchemaInterface{
      * @return true if the other Field is equals ignoring the format, false otherwise
      */
     public boolean similar(Schema other) {
-        if (this == other) return true;
-        boolean same = true;
-        for (Field<?> f : fields) {
-            Field<?> otherField = other.getField(f.getName());
-            same = same & f.similar(otherField);
-        }
-        if (!same)
-            return false;
-        return Objects.equals(primaryKey, other.primaryKey) &&
-                Objects.equals(foreignKeys, other.foreignKeys);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (null == o) return false;
-        if (!(o instanceof Schema)) return false;
-        Schema schema = (Schema) o;
-        return Objects.equals(fields, schema.fields) &&
-                Objects.equals(primaryKey, schema.primaryKey) &&
-                Objects.equals(foreignKeys, schema.foreignKeys);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fields, primaryKey, foreignKeys);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -650,29 +454,8 @@ public class Schema implements SchemaInterface{
      * @throws ValidationException If validation fails and validation is strict
      */
     @JsonIgnore
-    public void validate(Table t) throws ValidationException{
-        errors.clear();
-        for (ForeignKey fk : foreignKeys) {
-            try{
-                fk.validate(t);
-            } catch (ValidationException ve) {
-                errors.add(ve);
-            }
-        }
-        for (String fieldName : getPrimaryKeyParts()) {
-            try{
-                validatePrimaryKeyComponent(fieldName);
-            } catch (ValidationException ve) {
-                errors.add(ve);
-            }
-        }
-        if (!errors.isEmpty()) {
-            if (strictValidation) {
-                throw new ValidationException(errors);
-            } else {
-                log.warn("Schema validation failed: {}", errors);
-            }
-        }
+    public void validate(Table t) throws ValidationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -687,43 +470,8 @@ public class Schema implements SchemaInterface{
      */
     @Override
     @JsonIgnore
-    public void validate() throws ValidationException{
-        String json = this.asJson();
-        Set<ValidationMessage> messages = tableFormalSchemaValidator.validate(json);
-        if (!messages.isEmpty()) {
-            errors.add(new ValidationException(tableFormalSchemaValidator.getName(), messages));
-        }
-        for (ForeignKey fk : foreignKeys) {
-            fk.validate();
-            errors.addAll(fk.getErrors());
-            for (String fieldName : fk.getFieldNames()) {
-                try{
-                    validatePrimaryKeyComponent(fieldName);
-                } catch (ValidationException ve) {
-                    errors.add(ve);
-                }
-            }
-        }
-        if (primaryKey instanceof String) {
-            PrimaryKeyException pke = checkKey((String) primaryKey);
-            if (null != pke) {
-                errors.add(pke);
-            }
-        } else if (primaryKey instanceof Collection) {
-            ((Collection) primaryKey).forEach(k -> {
-                PrimaryKeyException pke = checkKey((String) k);
-                if (null != pke) {
-                    errors.add(pke);
-                }
-            });
-        }
-        if (!errors.isEmpty()) {
-            if (strictValidation) {
-                throw new ValidationException(errors);
-            } else {
-                log.warn("Schema validation failed: {}", errors);
-            }
-        }
+    public void validate() throws ValidationException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void initValidator() {
@@ -733,11 +481,7 @@ public class Schema implements SchemaInterface{
     }
 
     private void validatePrimaryKeyComponent(String foundFieldName) throws ValidationException {
-        Field<?> foundField = fields
-                .stream()
-                .filter((f) -> f.getName().equals(foundFieldName))
-                .findFirst()
-                .orElse(null);
+        Field<?> foundField = fields.stream().filter((f) -> f.getName().equals(foundFieldName)).findFirst().orElse(null);
         if (null == foundField) {
             throw new ValidationException(String.format("Primary key field %s not found", foundFieldName));
         }
@@ -749,6 +493,4 @@ public class Schema implements SchemaInterface{
         }
         return null;
     }
-
-
 }

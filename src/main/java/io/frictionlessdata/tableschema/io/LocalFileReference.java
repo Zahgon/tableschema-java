@@ -6,12 +6,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 public class LocalFileReference implements FileReference<File> {
-    private final File basePath;
-    private final File inputFile;
-    private final String relativePath;
-    private boolean isInArchive;
-    private FileInputStream is;
 
+    private final File basePath;
+
+    private final File inputFile;
+
+    private final String relativePath;
+
+    private boolean isInArchive;
+
+    private FileInputStream is;
 
     public LocalFileReference(File inputFile) {
         this.basePath = inputFile.getParentFile();
@@ -22,8 +26,7 @@ public class LocalFileReference implements FileReference<File> {
     public LocalFileReference(File basePath, String relativePath) {
         this.basePath = basePath;
         this.relativePath = relativePath;
-        inputFile = new File (basePath, relativePath);
-
+        inputFile = new File(basePath, relativePath);
         if (basePath.getName().toLowerCase().endsWith(".zip")) {
             isInArchive = true;
         }
@@ -31,33 +34,21 @@ public class LocalFileReference implements FileReference<File> {
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (this.isInArchive) {
-            ZipFile zipFile = new ZipFile(basePath);
-            ZipEntry entry = findZipEntry(zipFile, relativePath);
-            if (null == entry) {
-                throw new FileNotFoundException(basePath+File.separator+relativePath);
-            }
-            return zipFile.getInputStream(entry);
-        } else {
-            if (null == is)
-                is = new FileInputStream(inputFile);
-            return is;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getLocator() {
-        return inputFile.getAbsolutePath();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String getFileName(){
-        return inputFile.getName();
+    public String getFileName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void close() throws IOException {
-        if (null != is)
-            is.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,7 +68,7 @@ public class LocalFileReference implements FileReference<File> {
             while (entries.hasMoreElements()) {
                 ZipEntry zipEntry = entries.nextElement();
                 if (zipEntry.isDirectory()) {
-                    entry = zipFile.getEntry(zipEntry.getName()+fileName);
+                    entry = zipFile.getEntry(zipEntry.getName() + fileName);
                     if (null != entry)
                         return entry;
                 }

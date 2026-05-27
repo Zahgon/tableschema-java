@@ -6,14 +6,15 @@ import io.frictionlessdata.tableschema.exception.*;
 import io.frictionlessdata.tableschema.schema.FormalSchemaValidator;
 import io.frictionlessdata.tableschema.schema.TypeInferrer;
 import io.frictionlessdata.tableschema.util.JsonUtil;
-
 import java.io.InputStream;
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
 
 public class GeojsonField extends Field<JsonNode> {
+
     private static FormalSchemaValidator geoFormalSchemaValidator;
+
     private static FormalSchemaValidator topoFormalSchemaValidator;
 
     static {
@@ -26,7 +27,7 @@ public class GeojsonField extends Field<JsonNode> {
         topoFormalSchemaValidator = FormalSchemaValidator.fromJson(topoJsonSchemaInputStream);
     }
 
-    GeojsonField(){
+    GeojsonField() {
         super();
     }
 
@@ -34,43 +35,23 @@ public class GeojsonField extends Field<JsonNode> {
         super(name, FIELD_TYPE_GEOJSON);
     }
 
-    public GeojsonField(String name, String format, String title, String description,
-                        URI rdfType, Map<String, Object> constraints, Map<String, Object> options, String example){
+    public GeojsonField(String name, String format, String title, String description, URI rdfType, Map<String, Object> constraints, Map<String, Object> options, String example) {
         super(name, FIELD_TYPE_GEOJSON, format, title, description, rdfType, constraints, options, example);
     }
 
     @Override
-    public JsonNode parseValue(String value, String format, Map<String, Object> options)
-            throws TypeInferringException {
-        try{
-            if(format.equalsIgnoreCase(FIELD_FORMAT_DEFAULT)){
-                validateGeoJsonSchema(value);
-
-            }else if(format.equalsIgnoreCase(FIELD_FORMAT_TOPOJSON)){
-                validateTopoJsonSchema(value);
-
-            }else{
-                throw new TypeInferringException("Unknown format type");
-            }
-
-        } catch (ValidationException ve){
-            // Not a valid GeoJSON or TopoJSON or Not a valid JSON.
-            throw new TypeInferringException(ve);
-        }
-        return JsonUtil.getInstance().readValue(value);
+    public JsonNode parseValue(String value, String format, Map<String, Object> options) throws TypeInferringException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String formatValueAsString(JsonNode value, String format, Map<String, Object> options) throws InvalidCastException, ConstraintsException {
-        if (null == value)
-            return null;
-        return JsonUtil.getInstance().serialize(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     String formatObjectValueAsString(Object value, String format, Map<String, Object> options) throws InvalidCastException, ConstraintsException {
-        return value.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -91,7 +72,6 @@ public class GeojsonField extends Field<JsonNode> {
             throw new ValidationException(ex);
         }
     }
-
 
     /**
      * We only want to go through this initialization if we have to because it's a
@@ -116,22 +96,11 @@ public class GeojsonField extends Field<JsonNode> {
      */
     @Override
     public String parseFormat(String json, Map<String, Object> options) {
-        try {
-            validateGeoJsonSchema(json);
-            return FIELD_TYPE_GEOJSON;
-        } catch (ValidationException ex) {
-            try {
-                validateTopoJsonSchema(json);
-                return FIELD_FORMAT_TOPOJSON;
-            } catch (ValidationException ex1) {
-                return "default";
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     JsonNode checkMinimumConstraintViolated(JsonNode value) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

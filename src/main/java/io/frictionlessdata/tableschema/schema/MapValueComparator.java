@@ -14,6 +14,6 @@ public class MapValueComparator implements Comparator<String> {
 
     @Override
     public int compare(String s1, String s2) {
-        return map.get(s1).compareTo(map.get(s2));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

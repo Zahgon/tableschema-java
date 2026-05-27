@@ -6,7 +6,6 @@ import io.frictionlessdata.tableschema.util.JsonUtil;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -36,16 +35,16 @@ public class CsvTableDataSource extends AbstractTableDataSource<String> {
 
     private Object dataResource;
 
-    CsvTableDataSource(URL dataSource){
+    CsvTableDataSource(URL dataSource) {
         dataResource = dataSource;
     }
 
-    CsvTableDataSource(File dataSource, File workDir){
+    CsvTableDataSource(File dataSource, File workDir) {
         dataResource = dataSource;
         super.workDir = workDir;
     }
 
-    CsvTableDataSource(String dataSource){
+    CsvTableDataSource(String dataSource) {
         this.dataSource = dataSource;
     }
 
@@ -57,16 +56,15 @@ public class CsvTableDataSource extends AbstractTableDataSource<String> {
      * @param inStream the stream to read from
      * @throws Exception if an IOException occurs
      */
-    CsvTableDataSource(InputStream inStream){
+    CsvTableDataSource(InputStream inStream) {
         try (InputStreamReader is = new InputStreamReader(inStream, StandardCharsets.UTF_8);
-                BufferedReader br = new BufferedReader(is)) {
+            BufferedReader br = new BufferedReader(is)) {
             String content = br.lines().collect(Collectors.joining("\n"));
             this.dataSource = TableDataSource.trimBOM(content);
-
             // ensure that both parsing as json fails. If it succeeds,
             // then the data is not CSV, but JSON -> throw exception
             try {
-                JsonUtil.getInstance().readValue((String)this.dataSource);
+                JsonUtil.getInstance().readValue((String) this.dataSource);
             } catch (Exception ex) {
                 return;
             }
@@ -77,55 +75,21 @@ public class CsvTableDataSource extends AbstractTableDataSource<String> {
     }
 
     public void setFormat(CSVFormat format) {
-        this.format = format;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CSVFormat getFormat() {
-        return (this.format != null)
-                ? this.format
-                : TableDataSource.getDefaultCsvFormat();
-    }
-
-
-    @Override
-    public Iterator<String[]> iterator(){
-        CSVParser parser;
-        try {
-            parser = getCSVParser();
-        } catch (IOException e) {
-           throw new RuntimeException(e);
-        }
-        Iterator<CSVRecord> iterCSVRecords = parser.iterator();
-
-        return Iterators.transform(iterCSVRecords, (CSVRecord input) -> {
-            Iterator<String> iterCols = input.iterator();
-
-            List<String> cols = new ArrayList<>();
-            while(iterCols.hasNext()){
-                cols.add(iterCols.next());
-            }
-
-            return cols.toArray(new String[0]);
-        });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String[] getHeaders(){
-        if (null == headers) {
-            // Get a copy of the header map that iterates in column order.
-            // The map keys are column names. The map values are 0-based indices.
-            Map<String, Integer> headerMap = null;
-            try {
-                headerMap = getCSVParser().getHeaderMap();
-            } catch (Exception ex) {
-                throw new RuntimeException(ex);
-            }
-            if (null == headerMap) {
-                return null;
-            }
-             headers = headerMap.keySet().toArray(new String[0]);
-        }
-        return headers;
+    public Iterator<String[]> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String[] getHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,10 +104,9 @@ public class CsvTableDataSource extends AbstractTableDataSource<String> {
      */
     private CSVParser getCSVParser() throws IOException {
         CSVFormat format = getFormat();
-
-        if (null != dataSource){
+        if (null != dataSource) {
             return CSVParser.parse(dataSource, format);
-        } else if(dataResource instanceof File){
+        } else if (dataResource instanceof File) {
             // The path value can either be a relative path or a full path.
             // If it's a relative path then build the full path by using the working directory.
             // Caution: here, we cannot simply use provided paths, we have to check
@@ -151,28 +114,19 @@ public class CsvTableDataSource extends AbstractTableDataSource<String> {
             // see:
             //    - https://github.com/frictionlessdata/tableschema-java/issues/29
             //    - https://frictionlessdata.io/specs/data-resource/#url-or-path
-
-            String lines = getFileContents(((File)dataResource).getPath());
-
+            String lines = getFileContents(((File) dataResource).getPath());
             // Get the parser.
             //return CSVFormat.RFC4180.withHeader().parse(fr);
             return CSVParser.parse(lines, format);
-
-        } else if(dataResource instanceof URL){
-            return CSVParser.parse((URL)dataResource, StandardCharsets.UTF_8, format);
-
-        } else{
+        } else if (dataResource instanceof URL) {
+            return CSVParser.parse((URL) dataResource, StandardCharsets.UTF_8, format);
+        } else {
             throw new TableSchemaException("Data source is of invalid type.");
         }
     }
 
-
     @Override
     public boolean hasReliableHeaders() {
-        try {
-            return this.getHeaders() != null;
-        } catch (Exception ex) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

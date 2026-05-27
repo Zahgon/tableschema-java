@@ -4,7 +4,6 @@ import io.frictionlessdata.tableschema.exception.ConstraintsException;
 import io.frictionlessdata.tableschema.exception.InvalidCastException;
 import io.frictionlessdata.tableschema.exception.TypeInferringException;
 import org.apache.commons.validator.routines.EmailValidator;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
@@ -26,8 +25,9 @@ import java.util.regex.Pattern;
  * Spec: http://frictionlessdata.io/specs/table-schema/index.html#string
  */
 public class StringField extends Field<String> {
-    private final static String REGEX_UUID
-            = "^\\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}?$";
+
+    private final static String REGEX_UUID = "^\\{?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}?$";
+
     private final static Pattern PATTERN_UUID = Pattern.compile(REGEX_UUID);
 
     StringField() {
@@ -38,34 +38,28 @@ public class StringField extends Field<String> {
         super(name, FIELD_TYPE_STRING);
     }
 
-    public StringField(String name, String format, String title, String description,
-                       URI rdfType, Map<String, Object> constraints, Map<String, Object> options, String example){
-        super(name, FIELD_TYPE_STRING, format, title, description, rdfType, constraints, options,  example);
+    public StringField(String name, String format, String title, String description, URI rdfType, Map<String, Object> constraints, Map<String, Object> options, String example) {
+        super(name, FIELD_TYPE_STRING, format, title, description, rdfType, constraints, options, example);
     }
 
     @Override
     public boolean isCompatibleValue(String value, String format) {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String parseValue(String value, String format, Map<String, Object> options) throws TypeInferringException  {
-        return value;
+    public String parseValue(String value, String format, Map<String, Object> options) throws TypeInferringException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String formatValueAsString(String value, String format, Map<String, Object> options) throws InvalidCastException, ConstraintsException {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     String formatObjectValueAsString(Object value, String format, Map<String, Object> options) throws InvalidCastException, ConstraintsException {
-        if (value instanceof byte[]) {
-            byte[] encode = Base64.getEncoder().encode((byte[]) value);
-            String retVal = new String(encode, StandardCharsets.UTF_8);
-            return retVal;
-        }
-        return value.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -80,31 +74,11 @@ public class StringField extends Field<String> {
      */
     @Override
     public String parseFormat(String value, Map<String, Object> options) {
-        if (null == value)
-            return FIELD_FORMAT_DEFAULT;
-
-        Matcher uuidMatcher = PATTERN_UUID.matcher(value);
-        if (uuidMatcher.matches()) {
-            return FIELD_FORMAT_UUID;
-        } else if (EmailValidator.getInstance().isValid(value)) {
-            return FIELD_FORMAT_EMAIL;
-        } else try {
-            URI uri = new URI(value);
-            if ((null == uri.getAuthority())
-             && (null == uri.getScheme())
-             && (null == uri.getHost())
-             && (null == uri.getQuery())
-            ){
-                return FIELD_FORMAT_DEFAULT;
-            }
-            return FIELD_FORMAT_URI;
-        } catch (URISyntaxException ex) {
-            return FIELD_FORMAT_DEFAULT;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     String checkMinimumConstraintViolated(String value) {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

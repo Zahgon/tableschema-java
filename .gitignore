@@ -29,3 +29,8 @@ hs_err_pid*
 /schema.json
 /test.csv
 /test.json
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

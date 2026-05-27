@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Iterators;
 import io.frictionlessdata.tableschema.util.JsonUtil;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,103 +27,46 @@ import java.util.stream.Collectors;
  */
 public class JsonArrayTableDataSource extends AbstractTableDataSource<ArrayNode> {
 
-    public JsonArrayTableDataSource (InputStream inStream) throws IOException {
+    public JsonArrayTableDataSource(InputStream inStream) throws IOException {
         try (InputStreamReader inputStreamReader = new InputStreamReader(inStream, StandardCharsets.UTF_8);
-        BufferedReader br = new BufferedReader(inputStreamReader)) {
+            BufferedReader br = new BufferedReader(inputStreamReader)) {
             String content = br.lines().collect(Collectors.joining("\n"));
             dataSource = JsonUtil.getInstance().createArrayNode(TableDataSource.trimBOM(content));
         }
     }
-	public JsonArrayTableDataSource (ArrayNode json){
-		dataSource = json;
-	}
 
-	public JsonArrayTableDataSource (String json){
-		this(JsonUtil.getInstance().createArrayNode(TableDataSource.trimBOM(json)));
-	}
+    public JsonArrayTableDataSource(ArrayNode json) {
+        dataSource = json;
+    }
+
+    public JsonArrayTableDataSource(String json) {
+        this(JsonUtil.getInstance().createArrayNode(TableDataSource.trimBOM(json)));
+    }
 
     @Override
     public boolean hasReliableHeaders() {
-		if (dataSource == null) {
-			return false;
-		}
-		Iterator iter = dataSource.elements();
-		if (!iter.hasNext()) {
-			return false;
-		}
-		JsonNode first = (JsonNode) iter.next();
-		if (first instanceof ObjectNode) {
-			return false;
-		} else return first instanceof ArrayNode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
+    @Override
+    public Iterator<String[]> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-	@Override
-	public Iterator<String[]> iterator() {
-		boolean deleteHeaderRow = (null == this.headers);
-		this.headers = getHeaders();
-		JsonNode firstRow = dataSource.get(0);
-		if ((deleteHeaderRow) && (firstRow instanceof ArrayNode)) {
-			dataSource.remove(0);
-		}
-
-		return Iterators.transform(dataSource.iterator(), (JsonNode input) -> {
-			List<String> values = new ArrayList<>();
-			if (input instanceof ObjectNode) {
-				for (String header : headers) {
-					JsonNode val = input.get(header);
-					if (null == val) {
-						values.add(null);
-					} else if ((val instanceof ObjectNode) || (val instanceof ArrayNode)) {
-						values.add(val.toString());
-					} else
-						values.add(val.asText(""));
-				}
-			} else if (input instanceof ArrayNode) {
-				Iterator<JsonNode> elements = input.elements();
-				while (elements.hasNext()) {
-					values.add(elements.next().asText(""));
-				}
-			}
-
-
-			return values.toArray(new String[0]);
-		});
-	}
-
-	/**
-	 * This is a very costly operation that iterates through the whole data to find the headers. See
-	 * https://github.com/frictionlessdata/specs/issues/656#issuecomment-574386328 for the background: missing
-	 * (== null) entries in the first entry sets of a JSON Table could lead to us missing header names.
-	 * @return the union of keys for each entry in the JSON array
-	 */
-	@Override
+    /**
+     * This is a very costly operation that iterates through the whole data to find the headers. See
+     * https://github.com/frictionlessdata/specs/issues/656#issuecomment-574386328 for the background: missing
+     * (== null) entries in the first entry sets of a JSON Table could lead to us missing header names.
+     * @return the union of keys for each entry in the JSON array
+     */
+    @Override
     public String[] getHeaders() {
-		if (null != this.headers) {
-			return this.headers;
-		}
-		Set<String> headers = new LinkedHashSet<>();
-		Iterator<JsonNode> iterator = dataSource.elements();
-		if (iterator.hasNext()) {
-			JsonNode first = iterator.next();
-			if (first instanceof ObjectNode) {
-				headers.addAll(getColumnNames((ObjectNode) first));
-				iterator.forEachRemaining((nextObject) -> {
-					headers.addAll(getColumnNames((ObjectNode) nextObject));
-				});
-			} else if (first instanceof ArrayNode) {
-				((ArrayNode) first).elements().forEachRemaining(f -> {
-					headers.add(f.asText());
-				});
-			}
-		}
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-		return headers.toArray(new String[]{});
-	}
-
-	private Set<String> getColumnNames(ObjectNode node) {
-		Set<String> columnNames = new LinkedHashSet<>();
-		node.fieldNames().forEachRemaining(columnNames::add);
-		return columnNames;
-	}
+    private Set<String> getColumnNames(ObjectNode node) {
+        Set<String> columnNames = new LinkedHashSet<>();
+        node.fieldNames().forEachRemaining(columnNames::add);
+        return columnNames;
+    }
 }
